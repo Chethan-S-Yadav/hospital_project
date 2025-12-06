@@ -1,0 +1,98 @@
+/**
+ * Admin Panel Stylesheet
+ * MediConnect - Smart Health Assistance Portal
+ */
+
+/* ===== Admin Layout ===== */
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+.admin-content {
+  margin-left: 250px;
+  min-height: 100vh;
+  background-color: #f5f7fa;
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* ===== Sidebar Navigation ===== */
+.sidebar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  transition: all 0.2s ease;
+}
+
+.sidebar-nav .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav .nav-link.active {
+  color: #fff;
+  background-color: var(--bs-primary);
+}
+
+.sidebar-nav .nav-link i {
+  width: 20px;
+}
+
+/* ===== Responsive Admin ===== */
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .admin-sidebar.show {
+    transform: translateX(0);
+  }
+
+  .admin-content {
+    margin-left: 0;
+  }
+}
+
+/* ===== Admin Cards ===== */
+.admin-stat-card {
+  border-radius: 12px;
+  transition: transform 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ===== Admin Tables ===== */
+.admin-content .table {
+  margin-bottom: 0;
+}
+
+.admin-content .table th {
+  border-top: none;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ===== Modal Styles ===== */
+.modal-content {
+  border-radius: 12px;
+  border: none;
+}
+
+.modal-header {
+  border-radius: 12px 12px 0 0;
+}
