@@ -18,13 +18,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $status = sanitize($_POST['status'] ?? '');
         $notes = sanitize($_POST['notes'] ?? '');
         
-        $stmt = $conn->prepare("UPDATE appointments SET status = ?, notes = ? WHERE id = ?");
-        $stmt->bind_param("ssi", $status, $notes, $id);
-        
-        if ($stmt->execute()) {
-            $success = "Appointment status updated successfully!";
+        $conn = getDBConnection();
+        if (!$conn) {
+            $error = "Database connection unavailable. Please try again later.";
         } else {
-            $error = "Failed to update appointment";
+            $stmt = $conn->prepare("UPDATE appointments SET status = ?, notes = ? WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("ssi", $status, $notes, $id);
+                
+                if ($stmt->execute()) {
+                    $success = "Appointment status updated successfully!";
+                } else {
+                    $error = "Failed to update appointment";
+                }
+            } else {
+                $error = "Failed to update appointment";
+            }
         }
     }
 }
@@ -32,18 +41,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 // Filter by status
 $statusFilter = isset($_GET['status']) ? sanitize($_GET['status']) : '';
 
-$sql = "SELECT a.*, u.name as user_name, u.email as user_email, u.phone as user_phone, 
-        h.name as hospital_name, h.address as hospital_address 
-        FROM appointments a 
-        JOIN users u ON a.user_id = u.id 
-        JOIN hospitals h ON a.hospital_id = h.id";
+$conn = getDBConnection();
+$appointments = null;
 
-if ($statusFilter) {
-    $sql .= " WHERE a.status = '$statusFilter'";
+if ($conn) {
+    $sql = "SELECT a.*, u.name as user_name, u.email as user_email, u.phone as user_phone, 
+            h.name as hospital_name, h.address as hospital_address 
+            FROM appointments a 
+            JOIN users u ON a.user_id = u.id 
+            JOIN hospitals h ON a.hospital_id = h.id";
+
+    if ($statusFilter) {
+        $sql .= " WHERE a.status = '$statusFilter'";
+    }
+
+    $sql .= " ORDER BY a.created_at DESC";
+    $appointments = $conn->query($sql);
 }
-
-$sql .= " ORDER BY a.created_at DESC";
-$appointments = $conn->query($sql);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -119,7 +133,8 @@ $appointments = $conn->query($sql);
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php while ($apt = $appointments->fetch_assoc()): ?>
+                                <?php if ($appointments): ?>
+                                    <?php while ($apt = $appointments->fetch_assoc()): ?>
                                 <tr>
                                     <td><?php echo $apt['id']; ?></td>
                                     <td>
@@ -151,7 +166,12 @@ $appointments = $conn->query($sql);
                                         <?php endif; ?>
                                     </td>
                                 </tr>
-                                <?php endwhile; ?>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No appointments found</td>
+                                </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>

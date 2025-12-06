@@ -7,7 +7,11 @@ require_once '../config/functions.php';
 requireAdmin();
 
 // Get all users
-$users = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
+$conn = getDBConnection();
+$users = null;
+if ($conn) {
+    $users = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -36,7 +40,7 @@ $users = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
                 <div class="card-header bg-white">
                     <div class="row align-items-center">
                         <div class="col">
-                            <h5 class="mb-0">All Users (<?php echo $users->num_rows; ?>)</h5>
+                            <h5 class="mb-0">All Users (<?php echo $users ? $users->num_rows : 0; ?>)</h5>
                         </div>
                     </div>
                 </div>
@@ -54,7 +58,8 @@ $users = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php while ($user = $users->fetch_assoc()): ?>
+                                <?php if ($users): ?>
+                                    <?php while ($user = $users->fetch_assoc()): ?>
                                 <tr>
                                     <td><?php echo $user['id']; ?></td>
                                     <td>
@@ -74,7 +79,12 @@ $users = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
                                         </button>
                                     </td>
                                 </tr>
-                                <?php endwhile; ?>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No users found</td>
+                                </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>

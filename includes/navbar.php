@@ -45,6 +45,11 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                         <i class="bi bi-heart-pulse me-1"></i>Health Tips
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentPage == 'location.php' ? 'active' : ''; ?>" href="location.php">
+                        <i class="bi bi-geo-alt me-1"></i>Location
+                    </a>
+                </li>
             </ul>
             <ul class="navbar-nav">
                 <?php if (isLoggedIn()): ?>

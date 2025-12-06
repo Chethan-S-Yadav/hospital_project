@@ -35,9 +35,10 @@ $healthTips = getHealthTips();
                 <h3 class="mb-4"><i class="bi bi-star me-2"></i>Featured Health Tips</h3>
             </div>
             <?php 
-            $count = 0;
-            while ($tip = $healthTips->fetch_assoc()): 
-                $count++;
+            if ($healthTips):
+                $count = 0;
+                while ($tip = $healthTips->fetch_assoc()): 
+                    $count++;
             ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm health-tip-card">
@@ -57,7 +58,16 @@ $healthTips = getHealthTips();
                         </div>
                     </div>
                 </div>
-            <?php endwhile; ?>
+            <?php 
+                endwhile;
+            else:
+            ?>
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle me-2"></i>Health tips are currently unavailable. Please check back later.
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- Health Categories -->

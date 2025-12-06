@@ -36,14 +36,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please provide a reason for your visit";
     } else {
         // Insert appointment
-        $stmt = $conn->prepare("INSERT INTO appointments (user_id, hospital_id, appointment_date, appointment_time, reason) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("iisss", $userId, $hospitalId, $appointmentDate, $appointmentTime, $reason);
-        
-        if ($stmt->execute()) {
-            $success = true;
-            setFlashMessage('success', 'Appointment booked successfully! Awaiting approval.');
+        $conn = getDBConnection();
+        if (!$conn) {
+            $error = "Database connection unavailable. Please try again later.";
         } else {
-            $error = "Failed to book appointment. Please try again.";
+            $stmt = $conn->prepare("INSERT INTO appointments (user_id, hospital_id, appointment_date, appointment_time, reason) VALUES (?, ?, ?, ?, ?)");
+            if ($stmt) {
+                $stmt->bind_param("iisss", $userId, $hospitalId, $appointmentDate, $appointmentTime, $reason);
+                
+                if ($stmt->execute()) {
+                    $success = true;
+                    setFlashMessage('success', 'Appointment booked successfully! Awaiting approval.');
+                } else {
+                    $error = "Failed to book appointment. Please try again.";
+                }
+            } else {
+                $error = "Failed to book appointment. Please try again.";
+            }
         }
     }
 }
@@ -103,15 +112,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <select class="form-select" id="hospital_id" name="hospital_id" required>
                                         <option value="">Choose a hospital...</option>
                                         <?php 
-                                        $hospitals->data_seek(0);
-                                        while ($hospital = $hospitals->fetch_assoc()): 
+                                        if ($hospitals) {
+                                            $hospitals->data_seek(0);
+                                            while ($hospital = $hospitals->fetch_assoc()): 
                                         ?>
-                                            <option value="<?php echo $hospital['id']; ?>" 
-                                                    <?php echo $selectedHospital == $hospital['id'] ? 'selected' : ''; ?>>
-                                                <?php echo htmlspecialchars($hospital['name']); ?> - 
-                                                <?php echo htmlspecialchars($hospital['city']); ?>
-                                            </option>
-                                        <?php endwhile; ?>
+                                                <option value="<?php echo $hospital['id']; ?>" 
+                                                        <?php echo $selectedHospital == $hospital['id'] ? 'selected' : ''; ?>>
+                                                    <?php echo htmlspecialchars($hospital['name']); ?> - 
+                                                    <?php echo htmlspecialchars($hospital['city']); ?>
+                                                </option>
+                                        <?php 
+                                            endwhile;
+                                        }
+                                        ?>
                                     </select>
                                 </div>
 

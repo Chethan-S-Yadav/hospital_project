@@ -9,11 +9,13 @@ require_once 'session.php';
 
 // Sanitize input
 function sanitize($data) {
-    global $conn;
+    $conn = getDBConnection();
     $data = trim($data);
     $data = stripslashes($data);
     $data = htmlspecialchars($data);
-    $data = $conn->real_escape_string($data);
+    if ($conn) {
+        $data = $conn->real_escape_string($data);
+    }
     return $data;
 }
 
@@ -54,8 +56,10 @@ function formatTime($time, $format = 'h:i A') {
 
 // Get user by ID
 function getUserById($id) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
+    if (!$stmt) return null;
     $stmt->bind_param("i", $id);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -64,8 +68,10 @@ function getUserById($id) {
 
 // Get user by email
 function getUserByEmail($email) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    if (!$stmt) return null;
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -74,8 +80,10 @@ function getUserByEmail($email) {
 
 // Get all hospitals
 function getAllHospitals($status = 'active') {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("SELECT * FROM hospitals WHERE status = ? ORDER BY name");
+    if (!$stmt) return null;
     $stmt->bind_param("s", $status);
     $stmt->execute();
     return $stmt->get_result();
@@ -83,9 +91,11 @@ function getAllHospitals($status = 'active') {
 
 // Get hospitals by city
 function getHospitalsByCity($city) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $city = "%$city%";
     $stmt = $conn->prepare("SELECT * FROM hospitals WHERE city LIKE ? AND status = 'active' ORDER BY name");
+    if (!$stmt) return null;
     $stmt->bind_param("s", $city);
     $stmt->execute();
     return $stmt->get_result();
@@ -93,8 +103,10 @@ function getHospitalsByCity($city) {
 
 // Get hospital by ID
 function getHospitalById($id) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("SELECT * FROM hospitals WHERE id = ?");
+    if (!$stmt) return null;
     $stmt->bind_param("i", $id);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -103,7 +115,8 @@ function getHospitalById($id) {
 
 // Get user appointments
 function getUserAppointments($userId) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("
         SELECT a.*, h.name as hospital_name, h.address as hospital_address, h.phone as hospital_phone 
         FROM appointments a 
@@ -111,6 +124,7 @@ function getUserAppointments($userId) {
         WHERE a.user_id = ? 
         ORDER BY a.appointment_date DESC, a.appointment_time DESC
     ");
+    if (!$stmt) return null;
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     return $stmt->get_result();
@@ -118,8 +132,10 @@ function getUserAppointments($userId) {
 
 // Get user reports
 function getUserReports($userId) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $stmt = $conn->prepare("SELECT * FROM medical_reports WHERE user_id = ? ORDER BY upload_date DESC");
+    if (!$stmt) return null;
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     return $stmt->get_result();
@@ -127,7 +143,8 @@ function getUserReports($userId) {
 
 // Get health tips
 function getHealthTips($limit = null) {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return null;
     $sql = "SELECT * FROM health_tips ORDER BY created_at DESC";
     if ($limit) {
         $sql .= " LIMIT " . intval($limit);
@@ -195,13 +212,15 @@ function getStatusBadgeClass($status) {
 
 // Count records
 function countRecords($table, $condition = '') {
-    global $conn;
+    $conn = getDBConnection();
+    if (!$conn) return 0;
     $sql = "SELECT COUNT(*) as count FROM $table";
     if ($condition) {
         $sql .= " WHERE $condition";
     }
     $result = $conn->query($sql);
+    if (!$result) return 0;
     $row = $result->fetch_assoc();
-    return $row['count'];
+    return $row['count'] ?? 0;
 }
 ?>

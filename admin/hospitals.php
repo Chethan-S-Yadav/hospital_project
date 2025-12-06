@@ -23,13 +23,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($name) || empty($address) || empty($city) || empty($phone) || empty($category)) {
             $error = "All fields are required";
         } else {
-            $stmt = $conn->prepare("INSERT INTO hospitals (name, address, city, phone, category) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssss", $name, $address, $city, $phone, $category);
-            
-            if ($stmt->execute()) {
-                $success = "Hospital added successfully!";
+            $conn = getDBConnection();
+            if (!$conn) {
+                $error = "Database connection unavailable. Please try again later.";
             } else {
-                $error = "Failed to add hospital";
+                $stmt = $conn->prepare("INSERT INTO hospitals (name, address, city, phone, category) VALUES (?, ?, ?, ?, ?)");
+                if ($stmt) {
+                    $stmt->bind_param("sssss", $name, $address, $city, $phone, $category);
+                    
+                    if ($stmt->execute()) {
+                        $success = "Hospital added successfully!";
+                    } else {
+                        $error = "Failed to add hospital";
+                    }
+                } else {
+                    $error = "Failed to add hospital";
+                }
             }
         }
     } elseif ($action === 'edit') {
@@ -41,29 +50,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $category = sanitize($_POST['category'] ?? '');
         $status = sanitize($_POST['status'] ?? 'active');
         
-        $stmt = $conn->prepare("UPDATE hospitals SET name=?, address=?, city=?, phone=?, category=?, status=? WHERE id=?");
-        $stmt->bind_param("ssssssi", $name, $address, $city, $phone, $category, $status, $id);
-        
-        if ($stmt->execute()) {
-            $success = "Hospital updated successfully!";
+        $conn = getDBConnection();
+        if (!$conn) {
+            $error = "Database connection unavailable. Please try again later.";
         } else {
-            $error = "Failed to update hospital";
+            $stmt = $conn->prepare("UPDATE hospitals SET name=?, address=?, city=?, phone=?, category=?, status=? WHERE id=?");
+            if ($stmt) {
+                $stmt->bind_param("ssssssi", $name, $address, $city, $phone, $category, $status, $id);
+                
+                if ($stmt->execute()) {
+                    $success = "Hospital updated successfully!";
+                } else {
+                    $error = "Failed to update hospital";
+                }
+            } else {
+                $error = "Failed to update hospital";
+            }
         }
     } elseif ($action === 'delete') {
         $id = intval($_POST['id'] ?? 0);
-        $stmt = $conn->prepare("DELETE FROM hospitals WHERE id = ?");
-        $stmt->bind_param("i", $id);
-        
-        if ($stmt->execute()) {
-            $success = "Hospital deleted successfully!";
+        $conn = getDBConnection();
+        if (!$conn) {
+            $error = "Database connection unavailable. Please try again later.";
         } else {
-            $error = "Failed to delete hospital";
+            $stmt = $conn->prepare("DELETE FROM hospitals WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("i", $id);
+                
+                if ($stmt->execute()) {
+                    $success = "Hospital deleted successfully!";
+                } else {
+                    $error = "Failed to delete hospital";
+                }
+            } else {
+                $error = "Failed to delete hospital";
+            }
         }
     }
 }
 
 // Get all hospitals
-$hospitals = $conn->query("SELECT * FROM hospitals ORDER BY created_at DESC");
+$conn = getDBConnection();
+$hospitals = null;
+if ($conn) {
+    $hospitals = $conn->query("SELECT * FROM hospitals ORDER BY created_at DESC");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -123,7 +154,8 @@ $hospitals = $conn->query("SELECT * FROM hospitals ORDER BY created_at DESC");
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php while ($hospital = $hospitals->fetch_assoc()): ?>
+                                <?php if ($hospitals): ?>
+                                    <?php while ($hospital = $hospitals->fetch_assoc()): ?>
                                 <tr>
                                     <td><?php echo $hospital['id']; ?></td>
                                     <td><?php echo htmlspecialchars($hospital['name']); ?></td>
@@ -144,7 +176,12 @@ $hospitals = $conn->query("SELECT * FROM hospitals ORDER BY created_at DESC");
                                         </button>
                                     </td>
                                 </tr>
-                                <?php endwhile; ?>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No hospitals found</td>
+                                </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>

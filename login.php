@@ -24,7 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $user = getUserByEmail($email);
         
-        if ($user && verifyPassword($password, $user['password'])) {
+        if ($user === null) {
+            $error = "Database connection unavailable. Please try again later.";
+        } elseif ($user && verifyPassword($password, $user['password'])) {
             // Set session variables
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];

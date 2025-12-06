@@ -7,12 +7,16 @@ require_once '../config/functions.php';
 requireAdmin();
 
 // Get all reports with user info
-$reports = $conn->query("
-    SELECT r.*, u.name as user_name, u.email as user_email 
-    FROM medical_reports r 
-    JOIN users u ON r.user_id = u.id 
-    ORDER BY r.upload_date DESC
-");
+$conn = getDBConnection();
+$reports = null;
+if ($conn) {
+    $reports = $conn->query("
+        SELECT r.*, u.name as user_name, u.email as user_email 
+        FROM medical_reports r 
+        JOIN users u ON r.user_id = u.id 
+        ORDER BY r.upload_date DESC
+    ");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -39,7 +43,7 @@ $reports = $conn->query("
 
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">All Reports (<?php echo $reports->num_rows; ?>)</h5>
+                    <h5 class="mb-0">All Reports (<?php echo $reports ? $reports->num_rows : 0; ?>)</h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -56,7 +60,8 @@ $reports = $conn->query("
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php while ($report = $reports->fetch_assoc()): ?>
+                                <?php if ($reports): ?>
+                                    <?php while ($report = $reports->fetch_assoc()): ?>
                                 <tr>
                                     <td><?php echo $report['id']; ?></td>
                                     <td>
@@ -79,7 +84,12 @@ $reports = $conn->query("
                                         </a>
                                     </td>
                                 </tr>
-                                <?php endwhile; ?>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No reports found</td>
+                                </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
