@@ -15,17 +15,23 @@ $pendingAppointments = countRecords('appointments', "user_id = $userId AND statu
 $reportCount = countRecords('medical_reports', "user_id = $userId");
 
 // Get recent appointments
-$recentAppointments = $conn->prepare("
-    SELECT a.*, h.name as hospital_name 
-    FROM appointments a 
-    JOIN hospitals h ON a.hospital_id = h.id 
-    WHERE a.user_id = ? 
-    ORDER BY a.created_at DESC 
-    LIMIT 5
-");
-$recentAppointments->bind_param("i", $userId);
-$recentAppointments->execute();
-$appointments = $recentAppointments->get_result();
+$conn = getDBConnection();
+$appointments = null;
+if ($conn) {
+    $recentAppointments = $conn->prepare("
+        SELECT a.*, h.name as hospital_name 
+        FROM appointments a 
+        JOIN hospitals h ON a.hospital_id = h.id 
+        WHERE a.user_id = ? 
+        ORDER BY a.created_at DESC 
+        LIMIT 5
+    ");
+    if ($recentAppointments) {
+        $recentAppointments->bind_param("i", $userId);
+        $recentAppointments->execute();
+        $appointments = $recentAppointments->get_result();
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -154,7 +160,7 @@ $appointments = $recentAppointments->get_result();
                         <a href="my-appointments.php" class="btn btn-sm btn-outline-primary">View All</a>
                     </div>
                     <div class="card-body">
-                        <?php if ($appointments->num_rows > 0): ?>
+                        <?php if ($appointments && $appointments->num_rows > 0): ?>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead class="table-light">

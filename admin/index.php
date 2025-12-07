@@ -14,17 +14,23 @@ $pendingAppointments = countRecords('appointments', "status = 'pending'");
 $totalReports = countRecords('medical_reports');
 
 // Recent appointments
-$recentAppointments = $conn->query("
-    SELECT a.*, u.name as user_name, h.name as hospital_name 
-    FROM appointments a 
-    JOIN users u ON a.user_id = u.id 
-    JOIN hospitals h ON a.hospital_id = h.id 
-    ORDER BY a.created_at DESC 
-    LIMIT 5
-");
+$conn = getDBConnection();
+$recentAppointments = null;
+$recentUsers = null;
 
-// Recent users
-$recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 5");
+if ($conn) {
+    $recentAppointments = $conn->query("
+        SELECT a.*, u.name as user_name, h.name as hospital_name 
+        FROM appointments a 
+        JOIN users u ON a.user_id = u.id 
+        JOIN hospitals h ON a.hospital_id = h.id 
+        ORDER BY a.created_at DESC 
+        LIMIT 5
+    ");
+    
+    // Recent users
+    $recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 5");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -148,7 +154,8 @@ $recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php while ($apt = $recentAppointments->fetch_assoc()): ?>
+                                        <?php if ($recentAppointments): ?>
+                                            <?php while ($apt = $recentAppointments->fetch_assoc()): ?>
                                         <tr>
                                             <td><?php echo htmlspecialchars($apt['user_name']); ?></td>
                                             <td><?php echo htmlspecialchars($apt['hospital_name']); ?></td>
@@ -164,7 +171,12 @@ $recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 
                                                 </a>
                                             </td>
                                         </tr>
-                                        <?php endwhile; ?>
+                                            <?php endwhile; ?>
+                                        <?php else: ?>
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">No appointments found</td>
+                                        </tr>
+                                        <?php endif; ?>
                                     </tbody>
                                 </table>
                             </div>
@@ -181,7 +193,8 @@ $recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 
                         </div>
                         <div class="card-body">
                             <ul class="list-group list-group-flush">
-                                <?php while ($user = $recentUsers->fetch_assoc()): ?>
+                                <?php if ($recentUsers): ?>
+                                    <?php while ($user = $recentUsers->fetch_assoc()): ?>
                                 <li class="list-group-item d-flex align-items-center px-0">
                                     <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">
                                         <i class="bi bi-person text-primary"></i>
@@ -191,7 +204,10 @@ $recentUsers = $conn->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 
                                         <small class="text-muted"><?php echo htmlspecialchars($user['email']); ?></small>
                                     </div>
                                 </li>
-                                <?php endwhile; ?>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                <li class="list-group-item text-center text-muted">No users found</li>
+                                <?php endif; ?>
                             </ul>
                         </div>
                     </div>

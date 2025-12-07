@@ -38,7 +38,7 @@ $appointments = getUserAppointments($userId);
     </section>
 
     <div class="container py-4">
-        <?php if ($appointments->num_rows > 0): ?>
+        <?php if ($appointments && $appointments->num_rows > 0): ?>
             <div class="row g-4">
                 <?php while ($apt = $appointments->fetch_assoc()): ?>
                     <div class="col-md-6 col-lg-4">

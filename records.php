@@ -23,16 +23,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['report_file'])) {
         $uploadResult = uploadFile($_FILES['report_file'], 'uploads/reports/');
         
         if ($uploadResult['success']) {
-            $stmt = $conn->prepare("INSERT INTO medical_reports (user_id, report_name, file_name, file_path, file_type, file_size, description) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("issssis", $userId, $reportName, $uploadResult['fileName'], $uploadResult['filePath'], $uploadResult['fileType'], $uploadResult['fileSize'], $description);
-            
-            if ($stmt->execute()) {
-                $success = true;
-                setFlashMessage('success', 'Report uploaded successfully!');
-                header("Location: records.php");
-                exit();
+            $conn = getDBConnection();
+            if (!$conn) {
+                $error = "Database connection unavailable. Please try again later.";
             } else {
-                $error = "Failed to save report information";
+                $stmt = $conn->prepare("INSERT INTO medical_reports (user_id, report_name, file_name, file_path, file_type, file_size, description) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                if ($stmt) {
+                    $stmt->bind_param("issssis", $userId, $reportName, $uploadResult['fileName'], $uploadResult['filePath'], $uploadResult['fileType'], $uploadResult['fileSize'], $description);
+                    
+                    if ($stmt->execute()) {
+                        $success = true;
+                        setFlashMessage('success', 'Report uploaded successfully!');
+                        header("Location: records.php");
+                        exit();
+                    } else {
+                        $error = "Failed to save report information";
+                    }
+                } else {
+                    $error = "Failed to save report information";
+                }
             }
         } else {
             $error = $uploadResult['error'];
@@ -133,10 +142,10 @@ $flash = getFlashMessage();
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><i class="bi bi-folder me-2"></i>My Reports</h5>
-                        <span class="badge bg-primary"><?php echo $reports->num_rows; ?> files</span>
+                        <span class="badge bg-primary"><?php echo $reports ? $reports->num_rows : 0; ?> files</span>
                     </div>
                     <div class="card-body">
-                        <?php if ($reports->num_rows > 0): ?>
+                        <?php if ($reports && $reports->num_rows > 0): ?>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead class="table-light">

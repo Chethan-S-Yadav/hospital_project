@@ -21,21 +21,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($username) || empty($password)) {
         $error = "Please enter username and password";
     } else {
-        $stmt = $conn->prepare("SELECT * FROM admin WHERE username = ? OR email = ?");
-        $stmt->bind_param("ss", $username, $username);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $admin = $result->fetch_assoc();
-        
-        if ($admin && verifyPassword($password, $admin['password'])) {
+        $conn = getDBConnection();
+        if (!$conn) {
+            $error = "Database connection unavailable. Please try again later.";
+        } else {
+            $stmt = $conn->prepare("SELECT * FROM admin WHERE username = ? OR email = ?");
+            if ($stmt) {
+                $stmt->bind_param("ss", $username, $username);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                $admin = $result->fetch_assoc();
+                
+                if ($admin && verifyPassword($password, $admin['password'])) {
             $_SESSION['admin_id'] = $admin['id'];
             $_SESSION['admin_username'] = $admin['username'];
             $_SESSION['last_activity'] = time();
             
-            header("Location: index.php");
-            exit();
-        } else {
-            $error = "Invalid username or password";
+                    header("Location: index.php");
+                    exit();
+                } else {
+                    $error = "Invalid username or password";
+                }
+            } else {
+                $error = "Database error. Please try again.";
+            }
         }
     }
 }

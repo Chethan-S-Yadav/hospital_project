@@ -147,20 +147,28 @@ $healthTips = getHealthTips(6);
                 <p class="text-muted">Stay informed with our latest health tips and articles</p>
             </div>
             <div class="row g-4">
-                <?php while ($tip = $healthTips->fetch_assoc()): ?>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body">
-                            <span class="badge bg-primary mb-2"><?php echo htmlspecialchars($tip['category']); ?></span>
-                            <h5 class="card-title"><?php echo htmlspecialchars($tip['title']); ?></h5>
-                            <p class="card-text text-muted"><?php echo htmlspecialchars(substr($tip['content'], 0, 150)) . '...'; ?></p>
-                        </div>
-                        <div class="card-footer bg-transparent border-0">
-                            <a href="health-tips.php" class="text-primary text-decoration-none">Read More <i class="bi bi-arrow-right"></i></a>
+                <?php if ($healthTips): ?>
+                    <?php while ($tip = $healthTips->fetch_assoc()): ?>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2"><?php echo htmlspecialchars($tip['category']); ?></span>
+                                <h5 class="card-title"><?php echo htmlspecialchars($tip['title']); ?></h5>
+                                <p class="card-text text-muted"><?php echo htmlspecialchars(substr($tip['content'], 0, 150)) . '...'; ?></p>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <a href="health-tips.php" class="text-primary text-decoration-none">Read More <i class="bi bi-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <?php endwhile; ?>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle me-2"></i>Health tips are currently unavailable. Please check back later.
+                        </div>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>

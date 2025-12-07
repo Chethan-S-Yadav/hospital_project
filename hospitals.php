@@ -27,15 +27,26 @@ if (!empty($searchCategory)) {
 
 $sql .= " ORDER BY name";
 
-$stmt = $conn->prepare($sql);
-if (!empty($params)) {
-    $stmt->bind_param($types, ...$params);
-}
-$stmt->execute();
-$hospitals = $stmt->get_result();
+$conn = getDBConnection();
+$hospitals = null;
+$cities = null;
 
-// Get unique cities for filter
-$cities = $conn->query("SELECT DISTINCT city FROM hospitals WHERE status = 'active' ORDER BY city");
+if ($conn) {
+    $stmt = $conn->prepare($sql);
+    if ($stmt) {
+        if (!empty($params)) {
+            $stmt->bind_param($types, ...$params);
+        }
+        $stmt->execute();
+        $hospitals = $stmt->get_result();
+    }
+    
+    // Get unique cities for filter
+    $citiesResult = $conn->query("SELECT DISTINCT city FROM hospitals WHERE status = 'active' ORDER BY city");
+    if ($citiesResult) {
+        $cities = $citiesResult;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -94,7 +105,7 @@ $cities = $conn->query("SELECT DISTINCT city FROM hospitals WHERE status = 'acti
         <!-- Results Count -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <p class="mb-0 text-muted">
-                Found <strong><?php echo $hospitals->num_rows; ?></strong> hospitals
+                Found <strong><?php echo $hospitals ? $hospitals->num_rows : 0; ?></strong> hospitals
                 <?php if ($searchCity): ?> in "<?php echo htmlspecialchars($searchCity); ?>"<?php endif; ?>
             </p>
             <?php if ($searchCity || $searchCategory): ?>
@@ -106,7 +117,7 @@ $cities = $conn->query("SELECT DISTINCT city FROM hospitals WHERE status = 'acti
 
         <!-- Hospital Cards -->
         <div class="row g-4">
-            <?php if ($hospitals->num_rows > 0): ?>
+            <?php if ($hospitals && $hospitals->num_rows > 0): ?>
                 <?php while ($hospital = $hospitals->fetch_assoc()): ?>
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 border-0 shadow-sm hospital-card">

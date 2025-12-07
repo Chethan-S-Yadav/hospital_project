@@ -53,17 +53,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Register user
     if (empty($errors)) {
-        $hashedPassword = hashPassword($password);
-        $stmt = $conn->prepare("INSERT INTO users (name, email, phone, password) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("ssss", $name, $email, $phone, $hashedPassword);
-        
-        if ($stmt->execute()) {
-            $success = true;
-            setFlashMessage('success', 'Registration successful! Please login.');
-            header("Location: login.php");
-            exit();
+        $conn = getDBConnection();
+        if (!$conn) {
+            $errors[] = "Database connection unavailable. Please try again later.";
         } else {
-            $errors[] = "Registration failed. Please try again.";
+            $hashedPassword = hashPassword($password);
+            $stmt = $conn->prepare("INSERT INTO users (name, email, phone, password) VALUES (?, ?, ?, ?)");
+            if ($stmt) {
+                $stmt->bind_param("ssss", $name, $email, $phone, $hashedPassword);
+                
+                if ($stmt->execute()) {
+                    $success = true;
+                    setFlashMessage('success', 'Registration successful! Please login.');
+                    header("Location: login.php");
+                    exit();
+                } else {
+                    $errors[] = "Registration failed. Please try again.";
+                }
+            } else {
+                $errors[] = "Registration failed. Please try again.";
+            }
         }
     }
 }
